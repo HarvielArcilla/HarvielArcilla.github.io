@@ -250,16 +250,16 @@ section { padding-block: clamp(56px, 7vw, 96px); }
   font-size: clamp(64px, 11vw, 136px); font-weight: 800; letter-spacing: -0.05em; line-height: 0.88;
   text-shadow: calc(var(--sx) * .35) calc(var(--sy) * .35) 14px var(--lo), calc(var(--sx) * -.3) calc(var(--sy) * -.3) 8px var(--hi);
 }
-.hero h1 span { display: block; }
+.hero h1 > span { display: block; }
 .lede { font-size: clamp(18px, 2vw, 21px); color: var(--ink-2); margin: var(--s6) 0; max-width: 40ch; line-height: 1.55; }
 .lede a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 4px; text-decoration-thickness: 2px; }
 .lede a:hover { text-decoration-color: var(--accent); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
 
-.porthole { position: relative; width: min(380px, 100%); margin: 0 auto; }
-.porthole .rim { border-radius: 48px; padding: 18px; aspect-ratio: 4 / 5; }
+.porthole { position: relative; width: min(440px, 100%); margin: 0 auto; }
+.porthole .rim { border-radius: 48px; padding: 18px; aspect-ratio: 1; }
 .porthole .well { border-radius: 30px; padding: 10px; height: 100%; }
-.porthole img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; border-radius: 20px; }
+.porthole img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; border-radius: 20px; }
 .porthole .tag {
   position: absolute; display: flex; align-items: center; gap: var(--s2);
   padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap;

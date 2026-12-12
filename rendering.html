@@ -4,17 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Renders · Harviel Arcilla</title>
-  <meta name="description" content="3D rendering portfolio by Harviel Arcilla: Blender scenes built with custom Cycles optimizations.">
-  <meta name="theme-color" content="#e8e7ee" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1b1c26" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="3D renders by Harviel Arcilla: Blender scenes built with custom Cycles optimizations.">
+  <meta name="theme-color" content="#09090d">
   <link rel="icon" type="image/png" href="assets/img/Favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=Michroma&display=swap">
   <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/finishes.css">
+  <link rel="stylesheet" href="assets/css/play.css">
+  <script>
+    (function () {
+      var ok = { clay: 1, porcelain: 1, ink: 1, plaster: 1, wall: 1, foil: 1 }, k = null;
+      try { k = new URLSearchParams(location.search).get('finish') || localStorage.getItem('finish'); } catch (e) {}
+      document.documentElement.setAttribute('data-finish', ok[k] ? k : 'foil');
+    })();
+  </script>
 </head>
 <body>
   <div class="field" aria-hidden="true"><span></span><span></span><span></span></div>
+  <canvas id="spray" aria-hidden="true"></canvas>
 
   <nav class="nav glass" id="nav" aria-label="Main">
     <a class="wordmark" href="index.html">harviel arcilla</a>
@@ -37,7 +46,7 @@
       <div class="wrap">
         <div class="lead-head reveal">
           <span class="eyebrow">3D rendering</span>
-          <h2>Render portfolio</h2>
+          <h2>Renders</h2>
           <p>Scenes I modeled, textured and rendered in Blender, each one built on incremental work in raytracing, 3D topology and procedural textures. Everything was rendered on a single office computer.</p>
         </div>
       </div>
@@ -85,75 +94,26 @@
   </main>
 
   <footer>
-    <div class="wrap"><span>© 2026 Harviel Arcilla</span><span class="mono">Seattle, WA</span></div>
+    <div class="wrap"><span>© 2026 Harviel Arcilla</span><span class="clocks mono" id="clocks"><span>Seattle <b data-tz="America/Los_Angeles">–</b></span><span>Baltimore <b data-tz="America/New_York">–</b></span><span id="status"></span></span></div>
   </footer>
 
-  <script>
-    (function () {
-      var root = document.documentElement;
-      root.classList.add('js');
+  <div class="dock glass" role="group" aria-label="Choose a finish for this page">
+    <span class="dock-label"><span>Finish</span><b id="dock-name">Try another look</b></span>
+    <div class="dock-picks">
+      <button type="button" data-pick="clay" aria-pressed="false" aria-label="Clay and Glass" title="Clay &amp; Glass"><i class="sw sw-clay"></i></button>
+      <button type="button" data-pick="porcelain" aria-pressed="false" aria-label="Porcelain" title="Porcelain"><i class="sw sw-porcelain"></i></button>
+      <button type="button" data-pick="ink" aria-pressed="false" aria-label="Two Inks" title="Two Inks"><i class="sw sw-ink"></i></button>
+      <button type="button" data-pick="plaster" aria-pressed="false" aria-label="Plaster" title="Plaster"><i class="sw sw-plaster"></i></button>
+      <button type="button" data-pick="wall" aria-pressed="false" aria-label="Night Wall" title="Night Wall"><i class="sw sw-wall"></i></button>
+      <button type="button" data-pick="foil" aria-pressed="true" aria-label="Foil" title="Foil"><i class="sw sw-foil"></i></button>
+    </div>
+    <button type="button" class="dock-shuffle" id="dock-shuffle" aria-label="Pick a random finish" title="Random finish">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+    </button>
+  </div>
 
-      // menu
-      var nav = document.getElementById('nav');
-      var toggle = nav.querySelector('.nav-toggle');
-      toggle.addEventListener('click', function () {
-        nav.classList.toggle('open');
-        toggle.setAttribute('aria-expanded', nav.classList.contains('open'));
-      });
-      nav.querySelectorAll('ul a').forEach(function (a) {
-        a.addEventListener('click', function () { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); });
-      });
-
-      // entrance + current section in the nav
-      if ('IntersectionObserver' in window) {
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-        }, { rootMargin: '0px 0px -6% 0px' });
-        document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
-
-        var links = {};
-        nav.querySelectorAll('a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
-        var spy = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            var a = links[e.target.id];
-            if (a && e.isIntersecting) {
-              Object.keys(links).forEach(function (k) { links[k].classList.remove('on'); });
-              a.classList.add('on');
-            }
-          });
-        }, { rootMargin: '-45% 0px -50% 0px' });
-        document.querySelectorAll('main section[id]').forEach(function (s) { spy.observe(s); });
-      } else {
-        document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
-      }
-
-      // one light source that follows the pointer
-      var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var fine = window.matchMedia('(pointer: fine)').matches;
-      if (fine && !still) {
-        var tx = 8, ty = 8, x = 8, y = 8, running = false;
-        window.addEventListener('pointermove', function (e) {
-          tx = 6 + (0.5 - e.clientX / window.innerWidth) * 9;
-          ty = 6 + (0.5 - e.clientY / window.innerHeight) * 9;
-          if (!running) { running = true; requestAnimationFrame(step); }
-        }, { passive: true });
-        function step() {
-          x += (tx - x) * 0.12; y += (ty - y) * 0.12;
-          root.style.setProperty('--sx', x.toFixed(1) + 'px');
-          root.style.setProperty('--sy', y.toFixed(1) + 'px');
-          if (Math.abs(tx - x) > 0.05 || Math.abs(ty - y) > 0.05) requestAnimationFrame(step); else running = false;
-        }
-      }
-
-      // copy email
-      var copy = document.getElementById('copy');
-      if (copy) copy.addEventListener('click', function () {
-        var text = document.getElementById('email');
-        var done = function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1800); };
-        var select = function () { var r = document.createRange(); r.selectNodeContents(text); var s = getSelection(); s.removeAllRanges(); s.addRange(r); copy.textContent = 'Selected'; };
-        try { navigator.clipboard.writeText(text.textContent).then(done, select); } catch (err) { select(); }
-      });
-    })();
-  </script>
+  <div id="stamps" aria-hidden="true"></div>
+  <script src="assets/js/site.js"></script>
+  <script src="assets/js/play.js"></script>
 </body>
 </html>
