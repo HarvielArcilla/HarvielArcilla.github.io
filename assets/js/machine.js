@@ -1,4 +1,6 @@
-// The ARC computer: a pinned scene driven by scroll position.
+// The ARC computer: a scene driven by scroll position.
+// The hero photo turns out to be on the computer's screen; the computer makes one
+// turn (the screen changes while it faces away) and the camera goes in to the projects.
 // The model is baked from Computer.blend by assets/3d/export_web.py.
 import * as THREE from '../vendor/three/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
@@ -25,21 +27,17 @@ const LOOKS = {
                lights: [['#fffbe8', 46, 7, 9, 7]] }
 };
 
-/* Where each part goes when the machine comes apart. */
-const APART = { monitor: V(-.2, 1.7, 0), stand: V(-.2, .75, 0), system: V(0, -.1, 0), keyboard: V(1.3, -.7, 0), keys: V(1.3, .1, 0), mouse: V(1.3, -.1, -.9) };
-const TAGS = { monitor: ['Monitor', V(.3, .4, 2)], stand: ['Swivel stand', V(-.2, -1.3, .84)], system: ['System unit', V(1.1, -2.4, 2.3)], keys: ['Keys', V(3.4, -2.7, 1.9)], keyboard: ['Keyboard', V(4, -3, 2.13)], mouse: ['Mouse', V(3.4, -2.9, -3.1), 1] };
-
-/* Camera: [progress, position, look-at]. The last stop is computed to fill the view with the screen. */
+/* Camera: [progress, position, look-at]. It starts head-on, where the photo sits exactly
+   on the screen. The last stop is computed to fill the view with the screen. */
 const SHOTS = [
-  [0,   V(15, 5.4, 10.5), V(.7, -.9, 0)],
-  [.16, V(16, 3.2, 5),    V(.7, -.9, 0)],
-  [.30, V(16, 2.4, -7),   V(.7, -.9, 0)],
-  [.42, V(23, 5.6, -7),   V(.9, -.75, 0)],
-  [.56, V(23, 6.4, 6),    V(.9, -.75, 0)],
-  [.70, V(13.5, .9, 1.2), V(0, -.3, 0)],
+  [0,   V(12, 0, 0),      V(0, 0, 0)],
+  [.20, V(15, 4.6, 7),    V(.7, -.9, 0)],
+  [.62, V(16, 3, -5),     V(.7, -.9, 0)],
+  [.72, V(13.5, .9, 0),   V(0, -.3, 0)],
   [.90, null,             V(0, 0, 0)],
   [1,   null,             V(0, 0, 0)]
 ];
+const TURN = [.24, .60], SWAP = .42;                 // one full turn; the screen changes at the back of it
 
 const LINES = ['ARC PERSONAL COMPUTER', 'MEMORY TEST   640K OK', '', 'C:\\HARVIEL> dir projects', '', '  COMMONPLACE', '  TREECHATS', '  WIRDWATCHER', '', '3 projects found', 'C:\\HARVIEL> open *'];
 const CHARS = LINES.join('\n').length;
@@ -47,7 +45,7 @@ const CHARS = LINES.join('\n').length;
 export async function start(section) {
   const canvas = section.querySelector('canvas');
   const captions = [...section.querySelectorAll('[data-from]')];
-  const tagBox = section.querySelector('.machine-tags');
+  const hero = document.querySelector('.hero'), frameEl = hero.querySelector('.porthole'), well = frameEl.querySelector('.well');
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -58,9 +56,9 @@ export async function start(section) {
   const lights = new THREE.Group(); scene.add(lights);
 
   const gltf = await new GLTFLoader().loadAsync(new URL('../3d/computer.glb', import.meta.url).href);
-  const parts = {}, meshes = [];
+  const parts = {}, meshes = [], body = new THREE.Group(); body.position.x = .3; scene.add(body);
   for (const node of [...gltf.scene.children]) {
-    const holder = new THREE.Group(); holder.add(node); scene.add(holder); parts[node.name] = holder;
+    const holder = new THREE.Group(); holder.add(node); holder.position.x = -.3; body.add(holder); parts[node.name] = holder;
     node.traverse((m) => { if (m.isMesh) { m.userData.role = m.material.name; m.userData.part = node.name; meshes.push(m); } });
   }
 
@@ -76,7 +74,7 @@ export async function start(section) {
 
   const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
   const site = new URL('../img/site/', import.meta.url).href;
-  const shots = await Promise.all([load(site + 'commonplace-doc.webp'), load(site + 'treechats-editor.webp')]);
+  const shots = await Promise.all([load(site + 'commonplace-doc.webp'), load(site + 'treechats-editor.webp'), load(site + 'hike.webp')]);
   try { await document.fonts.load('48px "VT323"'); } catch (e) { /* falls back to monospace */ }
 
   let look = LOOKS.foil, drawn = '';
@@ -100,17 +98,20 @@ export async function start(section) {
     ['#e8826b', '#e9a873', '#e8c77f', '#afc28f', '#7cc4a6'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(30 + i * (w - 60) / 5, 218, (w - 60) / 5 - 6, 12); });
   };
   function drawScreen(p) {
-    const on = ramp(p, .05, .10), typed = Math.round(clamp((p - .10) / .42) * CHARS);
-    const w1 = ramp(p, .62, .67), w2 = ramp(p, .69, .74), w3 = ramp(p, .76, .81);
-    const key = [on.toFixed(2), typed, w1.toFixed(2), w2.toFixed(2), w3.toFixed(2), look.glow].join();
+    const photo = p < SWAP, typed = Math.round(clamp((p - SWAP) / .2) * CHARS);
+    const w1 = ramp(p, .69, .74), w2 = ramp(p, .75, .80), w3 = ramp(p, .81, .86), crt = photo ? ramp(p, 0, .1) : 1;
+    const key = [photo, crt.toFixed(2), typed, w1.toFixed(2), w2.toFixed(2), w3.toFixed(2), look.glow].join();
     if (key === drawn) return; drawn = key;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     ctx.fillStyle = '#060608'; ctx.fillRect(0, 0, 1024, 900);
-    if (on > 0 && on < 1) {                       // the picture tube warming up
-      const h = Math.max(4, 900 * Math.pow(on, 5)), w = 1024 * Math.min(1, on * 2.4);
-      ctx.fillStyle = look.glow; ctx.globalAlpha = 1 - on * .75; ctx.fillRect(512 - w / 2, 450 - h / 2, w, h); ctx.globalAlpha = 1;
-    }
-    if (on === 1) {
+    if (photo) {
+      if (shots[2]) ctx.drawImage(shots[2], 0, (900 - 1024) / 2, 1024, 1024);
+      if (look.toon) {                            // print the photo in one ink, like the page does
+        ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, 1024, 900);
+        ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = look.body; ctx.fillRect(0, 0, 1024, 900);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    } else {
       const g = ctx.createRadialGradient(512, 430, 60, 512, 450, 720); g.addColorStop(0, look.glow + '24'); g.addColorStop(1, '#00000000');
       ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 900);
       ctx.font = '56px "VT323", monospace'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = look.glow;
@@ -123,9 +124,9 @@ export async function start(section) {
       win(330, 300, 590, 400, 'Treechats', w2, cover(shots[1]));
       win(210, 420, 400, 300, 'wirdwatcher', w3, word);
     }
-    ctx.fillStyle = 'rgba(0,0,0,.22)'; for (let y = 0; y < 900; y += 4) ctx.fillRect(0, y, 1024, 1.4);
-    const v = ctx.createRadialGradient(512, 450, 380, 512, 450, 700); v.addColorStop(0, '#00000000'); v.addColorStop(1, 'rgba(0,0,0,.75)');
-    ctx.fillStyle = v; ctx.fillRect(0, 0, 1024, 900);
+    ctx.globalAlpha = crt; ctx.fillStyle = 'rgba(0,0,0,.22)'; for (let y = 0; y < 900; y += 4) ctx.fillRect(0, y, 1024, 1.4);
+    const v = ctx.createRadialGradient(512, 450, 380, 512, 450, 700); v.addColorStop(0, '#00000000'); v.addColorStop(1, photo ? 'rgba(0,0,0,.45)' : 'rgba(0,0,0,.75)');
+    ctx.fillStyle = v; ctx.fillRect(0, 0, 1024, 900); ctx.globalAlpha = 1;
     tex.needsUpdate = true;
   }
 
@@ -140,63 +141,72 @@ export async function start(section) {
       Beige: make(look.body), KeyMaterial: make(look.keys, { iridescence: (look.irid || 0) * .5 }),
       BlackMatte: make(look.toon ? '#1b2466' : '#0c0c0f', { roughness: .8, metalness: .1, iridescence: 0, clearcoat: 0 }),
       Chrome: make(look.trim, { metalness: look.toon ? 0 : .5, roughness: .3 }),
-      BlackGlossy: make(look.toon ? '#1b2466' : look.keys, { roughness: .4, transparent: true })
+      BlackGlossy: make(look.toon ? '#1b2466' : look.keys, { roughness: .4 })
     };
     for (const m of meshes) { if (m.userData.own) m.material.dispose(); m.material = mats[m.userData.role] || mats.Beige; m.userData.own = true; }
-    cable = mats.BlackGlossy; cable.transparent = true;
     lights.clear();
     for (const [c, power, x, y, z] of look.lights) { const l = new THREE.PointLight(c, power * 4, 0, 1.8); l.position.set(x, y, z); lights.add(l); }
     glow.color.set(look.glow); renderer.toneMappingExposure = 1; if (look.toon) renderer.toneMapping = THREE.NoToneMapping; else renderer.toneMapping = THREE.ACESFilmicToneMapping;
     drawn = ''; wake();
   }
-  let cable = null;
-
-  /* ----- labels ----- */
-  const tags = Object.entries(TAGS).map(([part, [text, at, right]]) => {
-    const el = document.createElement('span'); el.textContent = text; if (right) el.className = 'right'; tagBox.append(el); return { part, at, el };
-  });
 
   /* ----- the loop: runs only while something is changing ----- */
-  let width = 0, height = 0, target = 0, now = -1, mx = 0, my = 0, tx = 0, ty = 0, raf = 0, near = false;
-  const camP = V(0, 0, 0), camT = V(0, 0, 0), tmp = V(0, 0, 0), endP = V(0, 0, 0);
-  function measure() {
-    const r = section.getBoundingClientRect(), stage = canvas.parentElement;
-    if (stage.clientWidth !== width || stage.clientHeight !== height) {
-      width = stage.clientWidth; height = stage.clientHeight;
-      renderer.setPixelRatio(ratio); renderer.setSize(width, height, false);
-      camera.aspect = width / height; now = -1;
-    }
-    target = clamp(-r.top / Math.max(1, r.height - height));
-    near = r.top < innerHeight * 1.2 && r.bottom > -innerHeight * .2;
+  // q runs 0..1 while the hero scrolls away; p runs 0..1 through the pinned scene.
+  const stage = section.querySelector('.machine-stage');
+  let width = 0, height = 0, target = 0, now = -1, mx = 0, my = 0, tx = 0, ty = 0, raf = 0, near = false, start = 1, length = 1, shot = { x: 0, y: 0, w: 1 };
+  const camP = V(0, 0, 0), camT = V(0, 0, 0), tmp = V(0, 0, 0), endP = V(0, 0, 0), TAN = Math.tan(Math.PI / 12);
+  function layout() {
+    width = stage.clientWidth; height = stage.clientHeight;
+    renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); camera.aspect = width / height;
+    const was = frameEl.style.transform; frameEl.style.transform = 'none';
+    const r = well.getBoundingClientRect(), f = frameEl.getBoundingClientRect(), pad = parseFloat(getComputedStyle(well).paddingLeft);
+    shot = { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width - pad * 2 };
+    frameEl.style.transformOrigin = `${r.left + r.width / 2 - f.left}px ${r.top + r.height / 2 - f.top}px`;
+    frameEl.style.transform = was;
+    start = section.getBoundingClientRect().top + scrollY; length = Math.max(1, section.offsetHeight - height);
+    now = -1;
   }
-  function pose(p) {
-    const wide = width / height, back = Math.max(1, (wide < 1 ? 1.28 : 1.45) / wide);        // step back on narrow screens
-    endP.set(Math.min(2.3, 2.7 / wide) / (2 * Math.tan(Math.PI / 12)) + .08, 0, 0);
+  function measure() {
+    if (stage.clientWidth !== width || stage.clientHeight !== height) layout();
+    target = scrollY < start ? clamp(scrollY / start) : 1 + clamp((scrollY - start) / length);
+    near = scrollY < start + length + height * .3;
+  }
+  const mix = (a, b, t) => a + (b - a) * t;
+  function pose(n) {
+    const q = clamp(n), p = clamp(n - 1);
+    const wide = width / height, back = Math.max(1, (wide < 1 ? 1.28 : 1.45) / wide);   // step back on narrow screens
+    endP.set(Math.min(2.3, 2.7 / wide) / (2 * TAN) + .08, 0, 0);
     let i = 0; while (i < SHOTS.length - 2 && p > SHOTS[i + 1][0]) i++;
     const [a, pa, ta] = SHOTS[i], [b, pb, tb] = SHOTS[i + 1], t = ramp(p, a, b);
     const at = (v, look) => v ? tmp.copy(v).sub(look).multiplyScalar(back).add(look).clone() : endP;
     camP.lerpVectors(at(pa, ta), at(pb, tb), t); camT.lerpVectors(ta, tb, t);
-    const loose = 1 - ramp(p, .66, .82);
-    camP.z += mx * 1.6 * loose; camP.y += my * loose;
-    camera.position.copy(camP); camera.lookAt(camT);
-    const shift = wide > 1.1 ? .15 * loose * width : 0;                  // leave room for the captions
-    camera.setViewOffset(width, height, -shift, wide > 1.1 ? 0 : height * .06 * loose, width, height);
 
-    const e = ramp(p, .32, .46) * (1 - ramp(p, .54, .66));
-    for (const k in APART) parts[k].position.copy(APART[k]).multiplyScalar(e);
-    parts.keys.rotation.set(0, 0, 0);
-    cable.opacity = 1 - clamp(e * 5); parts.coil.visible = parts.cord.visible = cable.opacity > .01;
-    glow.intensity = 7 * ramp(p, .07, .11);
-    drawScreen(p);
-
-    const show = ramp(e, .75, 1);
-    tagBox.style.opacity = show;
-    if (show > 0) for (const t of tags) {
-      tmp.copy(t.at).add(parts[t.part].position).project(camera);
-      t.el.style.transform = `translate(${((tmp.x + 1) / 2 * width).toFixed(1)}px, ${((1 - tmp.y) / 2 * height).toFixed(1)}px)`;
+    // Where the machine sits in the view: over the hero photo at first, then its own spot.
+    const loose = 1 - ramp(p, .66, .84), settle = ramp(q, .08, .92);
+    let cx = width / 2 + (wide > 1.1 ? .15 * loose * width : 0), cy = height / 2 - (wide > 1.1 ? 0 : height * .06 * loose);
+    if (q < 1) {
+      // Distance at which the screen is exactly as wide as the photo.
+      const d0 = W * height / (2 * TAN * shot.w) + .07, d1 = camP.x, y0 = shot.y - q * start;
+      const inv = mix(1 / d0, 1 / d1, settle);
+      camP.x = 1 / inv; cx = mix(shot.x, cx, settle); cy = mix(y0, cy, settle);
+      const scale = (d0 - .07) / (camP.x - .07);
+      frameEl.style.transform = `translate(${(cx - shot.x).toFixed(2)}px, ${(cy - y0).toFixed(2)}px) scale(${scale.toFixed(4)})`;
     }
-    for (const c of captions) c.classList.toggle('on', p >= +c.dataset.from && p < +c.dataset.to);
-    canvas.style.opacity = 1 - ramp(p, .93, 1);                          // hand over to the page
+    const roll = ramp(p, 0, .15) * loose;
+    camP.z += mx * 1.6 * roll; camP.y += my * roll;
+    camera.position.copy(camP); camera.lookAt(camT);
+    camera.setViewOffset(width, height, width / 2 - cx, height / 2 - cy, width, height);
+
+    // The machine appears behind the photo, then the photo's own frame lets go.
+    const fade = 1 - ramp(q, .3, .5);
+    frameEl.style.opacity = fade; frameEl.style.visibility = fade < .01 ? 'hidden' : '';
+    canvas.style.opacity = ramp(q, .06, .3) * (1 - ramp(p, .93, 1));
+
+    const s = clamp((p - TURN[0]) / (TURN[1] - TURN[0]));
+    body.rotation.y = -Math.PI * 2 * (s * s * (3 - 2 * s));
+    glow.intensity = p < SWAP ? 3 : 7;
+    drawScreen(p);
+    for (const c of captions) c.classList.toggle('on', q === 1 && p >= +c.dataset.from && p < +c.dataset.to);
   }
   let last = 0, slow = 0, ratio = Math.min(devicePixelRatio || 1, 2);
   function frame(time) {
@@ -214,13 +224,15 @@ export async function start(section) {
     pose(now); renderer.render(scene, camera);
     // Struggling device: draw fewer pixels.
     slow = dt > 34 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 12 && ratio > .75) { ratio *= .75; slow = 0; width = 0; }
+    if (slow > 12 && ratio > .75) { ratio *= .75; slow = 0; renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); }
     if (moving || first) wake(); else last = 0;
   }
   function wake() { if (!raf) raf = requestAnimationFrame(frame); }
   addEventListener('scroll', wake, { passive: true }); addEventListener('resize', wake);
   if (matchMedia('(pointer: fine)').matches) addEventListener('pointermove', (e) => { tx = .5 - e.clientX / innerWidth; ty = e.clientY / innerHeight - .5; if (near) wake(); }, { passive: true });
-  document.addEventListener('finishchange', dress);
+  document.addEventListener('finishchange', () => { width = 0; dress(); });
   dress();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { width = 0; wake(); });
+  addEventListener('load', () => { width = 0; wake(); });
   section.classList.add('ready');
 }

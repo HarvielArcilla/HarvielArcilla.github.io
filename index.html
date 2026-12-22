@@ -75,13 +75,12 @@
     </section>
 
     <!-- The computer: a scroll-driven 3D scene (assets/js/machine.js) -->
-    <section class="machine" id="machine" aria-label="A 3D model of a retro computer that powers on, comes apart and opens my projects as you scroll">
+    <section class="machine" id="machine" aria-label="Why I build things">
       <div class="machine-stage">
         <canvas aria-hidden="true"></canvas>
         <img class="machine-still" src="assets/img/site/machine-still.webp" alt="A retro desktop computer with its keyboard and mouse" width="601" height="600" loading="lazy">
-        <div class="machine-tags" aria-hidden="true"></div>
-        <p class="machine-cap" data-from="0" data-to=".12"><b>Keep scrolling</b>to switch it on.</p>
-        <p class="machine-cap" data-from=".14" data-to=".33"><b>I modeled this in Blender</b>and it's drawn live in your browser.</p>
+        <p class="machine-cap" data-from=".03" data-to=".34"><b>I really like computers.</b>The theory under them, the networks between them, and the people in front of them.</p>
+        <p class="machine-cap" data-from=".50" data-to=".71"><b>So I keep building.</b>Here are three things I've made lately.</p>
       </div>
     </section>
 
@@ -412,16 +411,19 @@
   <script src="assets/js/site.js"></script>
   <script src="assets/js/play.js"></script>
   <script>
-    // Load the 3D scene only where it can run, and only as the visitor gets close to it.
+    // Load the 3D scene only where it can run, once the page itself has loaded.
     (function () {
       var s = document.getElementById('machine'), c = navigator.connection;
-      if (!s || matchMedia('(prefers-reduced-motion: reduce)').matches || (c && c.saveData) || !window.IntersectionObserver || !window.WebGL2RenderingContext) return;
+      if (!s || matchMedia('(prefers-reduced-motion: reduce)').matches || (c && c.saveData) || !window.WebGL2RenderingContext) return;
       s.classList.add('live');
-      new IntersectionObserver(function (es, o) {
-        if (!es.some(function (e) { return e.isIntersecting; })) return;
-        o.disconnect();
-        import('./assets/js/machine.js').then(function (m) { return m.start(s); }).catch(function (e) { console.warn('3D scene unavailable', e); s.classList.remove('live', 'ready'); });
-      }, { rootMargin: '100% 0px' }).observe(s);
+      var go = function () {
+        import('./assets/js/machine.js').then(function (m) { return m.start(s); }).catch(function (e) {
+          console.warn('3D scene unavailable', e); s.classList.remove('live', 'ready');
+          var f = document.querySelector('.hero .porthole'); if (f) f.removeAttribute('style');
+        });
+      };
+      var idle = function () { (window.requestIdleCallback || setTimeout)(go, { timeout: 800 }); };
+      if (document.readyState === 'complete') idle(); else addEventListener('load', idle);
     })();
   </script>
 </body>

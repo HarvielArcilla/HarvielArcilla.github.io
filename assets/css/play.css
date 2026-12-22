@@ -131,27 +131,29 @@ button.join[aria-pressed="true"] { background: transparent; color: var(--accent)
   .pop { display: none; }
 }
 
-/* ---------- the computer: pinned scroll scene ---------- */
+/* ---------- the computer: scroll scene that starts from the hero photo ---------- */
 section.machine { padding-block: 0; position: relative; }
-.machine.live { height: 560vh; }
-.machine-stage { position: relative; display: grid; place-items: center; }
-.machine.live .machine-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.machine.live { height: 480vh; }
+.machine.live .machine-stage { position: fixed; inset: 0; height: 100vh; height: 100svh; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity .5s ease; }
+.machine.ready .machine-stage { opacity: 1; }
+.hero { position: relative; z-index: 1; }
+.machine ~ section { position: relative; z-index: 1; }
 .machine canvas { display: none; }
-.machine.live canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-.machine-still { width: min(540px, 84%); padding-block: var(--s5); }
-.machine.live .machine-still, .machine:not(.live) .machine-cap, .machine:not(.live) .machine-tags { display: none; }
-.machine-cap { position: absolute; left: max(24px, calc((100vw - var(--wrap)) / 2)); top: 50%; max-width: 330px; font-size: clamp(18px, 1.8vw, 22px); line-height: 1.35; color: var(--ink-2); opacity: 0; transform: translateY(calc(-50% + 18px)); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
-.machine-cap b { display: block; font-family: var(--f-display); font-weight: 600; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.08; letter-spacing: -.02em; color: var(--ink); margin-bottom: 10px; }
+.machine.live canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.machine.live .machine-still { display: none; }
+.machine-cap { color: var(--ink-2); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; max-width: 360px; }
+.machine-cap b { display: block; font-family: var(--f-display); font-weight: 600; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.08; letter-spacing: -.02em; color: var(--ink); margin-bottom: 12px; text-wrap: balance; }
+.machine.live .machine-cap { position: absolute; left: max(24px, calc((100vw - var(--wrap)) / 2)); top: 50%; opacity: 0; transform: translateY(calc(-50% + 18px)); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
 .machine.ready .machine-cap.on { opacity: 1; transform: translateY(-50%); }
-.machine-tags { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
-.machine-tags span { position: absolute; left: 0; top: 0; width: 0; height: 0; display: flex; align-items: center; justify-content: flex-end; white-space: nowrap; font-family: var(--f-mono); font-size: 14px; color: var(--ink); }
-.machine-tags span::after { content: ""; flex: none; width: 38px; height: 1px; margin: 0 8px 0 10px; background: currentColor; opacity: .5; }
-.machine-tags span.right { flex-direction: row-reverse; }
-.machine-tags span.right::after { margin: 0 10px 0 8px; }
+/* without the 3D scene: a still picture beside the same words */
+.machine:not(.live) .machine-stage { width: min(960px, 100% - 48px); margin-inline: auto; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s8); align-items: center; }
+.machine:not(.live) .machine-still { grid-row: 1 / 3; width: 100%; }
+.machine:not(.live) .machine-cap { align-self: end; }
+.machine:not(.live) .machine-cap + .machine-cap { align-self: start; }
 @media (max-width: 760px) {
-  .machine.live { height: 460vh; }
-  .machine-cap { top: auto; bottom: 110px; max-width: none; right: 24px; transform: translateY(18px); }
+  .machine.live { height: 420vh; }
+  .machine.live .machine-cap { top: auto; bottom: 100px; right: 24px; max-width: none; transform: translateY(18px); }
   .machine.ready .machine-cap.on { transform: none; }
-  .machine-tags span { font-size: 13px; }
-  .machine-tags span::after { width: 14px; }
+  .machine:not(.live) .machine-stage { grid-template-columns: 1fr; }
+  .machine:not(.live) .machine-still { grid-row: auto; }
 }
