@@ -45,7 +45,7 @@ input.ww-score:focus { outline: none; }
 
 /* ---------- Mistriply: deal ---------- */
 button.deal { font: inherit; color: inherit; border: 0; width: 100%; cursor: pointer; text-align: right; display: grid; justify-items: end; align-content: center; gap: 10px; }
-.deal-hint { justify-self: start; font-family: var(--f-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.deal-hint { justify-self: start; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0; color: var(--ink-3); }
 button.deal .mult { display: grid; }
 button.deal:hover .deal-hint { color: var(--accent); }
 

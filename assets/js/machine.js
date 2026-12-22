@@ -42,7 +42,7 @@ const SHOTS = [
 const TURN = [.19, .42];                             // one full turn
 const CUTS = [.305, .55, .72];                       // photo | Stanford | interests | projects (first cut is at the back of the turn)
 
-const LINES = ['C:\\HARVIEL> dir projects', '', '  COMMONPLACE', '  TREECHATS', '  WIRDWATCHER', '', '3 projects found', 'C:\\HARVIEL> open *'];
+const LINES = ['C:\\Harviel> dir projects', '', '  commonplace', '  Treechats', '  wirdwatcher', '', '3 projects found', 'C:\\Harviel> open *'];
 const type = (lines, k) => lines.join('\n').slice(0, Math.round(clamp(k) * lines.join('\n').length)).split('\n');
 
 export async function start(section) {
@@ -126,12 +126,12 @@ export async function start(section) {
       ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 900);
       if (part === 1) {
         win(80, 120, 440, 590, 'stanford.jpg', 1, cover(shots[3]));
-        print(type(['BS  2021-2025', 'MS  2024-2025', '', 'COMPUTER', 'SCIENCE'], since / .08), 570, 180, 60, 62);
-        print(type(['   48,213', ' x  9,377', '452,093,301'], (since - .08) / .05), 570, 570, 72, 66, since > .08);
+        print(type(['Stanford', 'University'], since / .05), 570, 190, 72, 66);
+        print(type(['BS and MS', 'Computer Science', '', 'Class of 2025'], (since - .05) / .08), 570, 370, 58, 62, since > .05);
       } else if (part === 2) {
         ctx.textAlign = 'center'; ctx.fillStyle = look.glow; ctx.font = '150px "Noto Sans Tagalog", sans-serif'; ctx.textBaseline = 'alphabetic';
         ctx.fillText('ᜑᜇ᜔ᜊᜒᜁᜎ᜔', 512, 400);
-        print(['"HARVIEL" IN BAYBAYIN'], 512, 560, 58, 60); print(['A SCRIPT FROM THE PHILIPPINES'], 512, 630, 46, 60);
+        print(['"Harviel" in Baybayin'], 512, 560, 58, 60); print(['A script from the Philippines'], 512, 630, 46, 60);
         ctx.textAlign = 'left';
       } else {
         ctx.globalAlpha = 1 - w1 * .75; print(type(LINES, since / .07), 100, 200, 60, 64, true); ctx.globalAlpha = 1;

@@ -166,10 +166,10 @@
     var go = function (id) { var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); };
     var COMMANDS = {
       help: function () { return 'projects  work  school  renders  email  github  wird  finish  clear'; },
-      projects: function () { go('projects'); return 'Opening PROJECTS...'; },
-      work: function () { go('experience'); return 'Opening EXPERIENCE...'; },
-      school: function () { go('education'); return 'Opening EDUCATION...'; },
-      renders: function () { setTimeout(function () { location.href = 'rendering.html'; }, 400); return 'Loading RENDERS...'; },
+      projects: function () { go('projects'); return 'Opening projects...'; },
+      work: function () { go('experience'); return 'Opening experience...'; },
+      school: function () { go('education'); return 'Opening education...'; },
+      renders: function () { setTimeout(function () { location.href = 'rendering.html'; }, 400); return 'Loading renders...'; },
       email: function () { go('contact'); return 'hk.arcilla@gmail.com'; },
       github: function () { return 'github.com/HarvielArcilla'; },
       wird: function () { popWord(); return 'Rate it out of 5.0.'; },
@@ -180,7 +180,7 @@
       },
       clear: function () { return ''; },
       whoami: function () { return 'harviel: software engineer, Seattle WA'; },
-      dir: function () { return 'PROJECTS  WORK  SCHOOL  RENDERS  ABOUT'; }
+      dir: function () { return 'projects  work  school  renders  about'; }
     };
     COMMANDS.ls = COMMANDS.dir; COMMANDS.cls = COMMANDS.clear;
     cli.addEventListener('keydown', function (e) {

@@ -12,7 +12,7 @@
   display: flex; align-items: center; gap: 10px;
   padding: 8px 8px 8px 16px; border-radius: 999px;
 }
-.dock-label { display: grid; line-height: 1.15; font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); min-width: 92px; }
+.dock-label { display: grid; line-height: 1.15; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0; color: var(--ink-3); min-width: 92px; }
 .dock-label b { font-family: var(--f-body); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ink); font-weight: 600; }
 .dock-picks { display: flex; gap: 6px; }
 .dock button {
@@ -165,14 +165,14 @@ footer { padding-bottom: calc(var(--s8) + 64px); }
 [data-finish="plaster"] .raised { background: var(--surface); box-shadow: inset 0 0 0 1px var(--ink); }
 [data-finish="plaster"] .pressed { background: transparent; box-shadow: inset 0 0 0 1px var(--ink); }
 [data-finish="plaster"] .glass { background: var(--surface); border: 1px solid var(--ink); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-[data-finish="plaster"] .btn { background: transparent; box-shadow: inset 0 0 0 1px var(--ink); font-family: var(--f-mono); font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; padding: 14px 20px; }
+[data-finish="plaster"] .btn { background: transparent; box-shadow: inset 0 0 0 1px var(--ink); font-family: var(--f-mono); font-size: 13px; font-weight: 500; letter-spacing: 0; padding: 14px 20px; }
 [data-finish="plaster"] .btn:hover { background: var(--ink); color: var(--surface); transform: none; }
 [data-finish="plaster"] .btn.primary { background: var(--ink); color: var(--surface); box-shadow: none; }
-[data-finish="plaster"] .chips li { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 55%, transparent); text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
+[data-finish="plaster"] .chips li { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 55%, transparent); font-size: 12px; letter-spacing: 0; }
 [data-finish="plaster"] .porthole .rim { padding: 12px; }
 [data-finish="plaster"] .porthole .well { padding: 0; box-shadow: none; }
 [data-finish="plaster"] .porthole img, [data-finish="plaster"] .grad img { filter: saturate(.55) sepia(.12) contrast(1.04); }
-[data-finish="plaster"] .porthole .tag { font-family: var(--f-mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; }
+[data-finish="plaster"] .porthole .tag { font-family: var(--f-mono); font-size: 12px; font-weight: 500; letter-spacing: 0; }
 [data-finish="plaster"] .porthole .tag i { background: var(--ok); box-shadow: none; }
 [data-finish="plaster"] .timeline { padding-left: 40px; }
 [data-finish="plaster"] .timeline::before { width: 1px; left: 8px; background: var(--ink); box-shadow: none; }
@@ -181,7 +181,7 @@ footer { padding-bottom: calc(var(--s8) + 64px); }
 [data-finish="plaster"] .timeline > li { border-top: 1px solid var(--ink); padding-top: var(--s4); }
 [data-finish="plaster"] .points li::before { background: var(--ink); box-shadow: none; width: 6px; height: 6px; top: .6em; }
 [data-finish="plaster"] .eyebrow::before { width: 8px; height: 8px; background: var(--ink); }
-[data-finish="plaster"] .nav ul a { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+[data-finish="plaster"] .nav ul a { font-family: var(--f-mono); font-size: 13px; letter-spacing: 0; }
 [data-finish="plaster"] .nav ul a.on { background: var(--ink); color: var(--surface); box-shadow: none; }
 [data-finish="plaster"] .render-card, [data-finish="plaster"] .render { box-shadow: inset 0 0 0 1px var(--ink); }
 [data-finish="plaster"] .about-copy p:first-child { font-size: 30px; line-height: 1.25; font-weight: 400; }
@@ -266,8 +266,8 @@ footer { padding-bottom: calc(var(--s8) + 64px); }
 [data-finish="foil"] .lead-head h2, [data-finish="foil"] .contact h2 { font-weight: 300;
   background: var(--film-soft); -webkit-background-clip: text; background-clip: text; color: transparent; }
 [data-finish="foil"] .feature h3, [data-finish="foil"] .rail-head h2 { font-weight: 400; }
-[data-finish="foil"] .hello { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; }
-[data-finish="foil"] .eyebrow { color: var(--ink-2); letter-spacing: .18em; }
+[data-finish="foil"] .hello { letter-spacing: 0; font-size: 13px; }
+[data-finish="foil"] .eyebrow { color: var(--ink-2); }
 [data-finish="foil"] .eyebrow::before { content: "✦"; width: auto; height: auto; background: var(--film-line); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 13px; border-radius: 0; }
 
 /* materials: hairline film edges on graphite */
