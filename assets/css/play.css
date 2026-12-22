@@ -133,7 +133,7 @@ button.join[aria-pressed="true"] { background: transparent; color: var(--accent)
 
 /* ---------- the computer: scroll scene that starts from the hero photo ---------- */
 section.machine { padding-block: 0; position: relative; }
-.machine.live { height: 480vh; }
+.machine.live { height: 640vh; }
 .machine.live .machine-stage { position: fixed; inset: 0; height: 100vh; height: 100svh; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity .5s ease; }
 .machine.ready .machine-stage { opacity: 1; }
 .hero { position: relative; z-index: 1; }
@@ -141,19 +141,17 @@ section.machine { padding-block: 0; position: relative; }
 .machine canvas { display: none; }
 .machine.live canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .machine.live .machine-still { display: none; }
-.machine-cap { color: var(--ink-2); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; max-width: 360px; }
-.machine-cap b { display: block; font-family: var(--f-display); font-weight: 600; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.08; letter-spacing: -.02em; color: var(--ink); margin-bottom: 12px; text-wrap: balance; }
+.machine-cap { color: var(--ink-2); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; max-width: 400px; }
+.machine-cap b { display: block; font-family: var(--f-display); font-weight: 600; font-size: clamp(25px, 2.7vw, 38px); line-height: 1.12; letter-spacing: -.02em; color: var(--ink); margin-bottom: 14px; text-wrap: balance; }
 .machine.live .machine-cap { position: absolute; left: max(24px, calc((100vw - var(--wrap)) / 2)); top: 50%; opacity: 0; transform: translateY(calc(-50% + 18px)); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
 .machine.ready .machine-cap.on { opacity: 1; transform: translateY(-50%); }
 /* without the 3D scene: a still picture beside the same words */
 .machine:not(.live) .machine-stage { width: min(960px, 100% - 48px); margin-inline: auto; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--s8); align-items: center; }
-.machine:not(.live) .machine-still { grid-row: 1 / 3; width: 100%; }
-.machine:not(.live) .machine-cap { align-self: end; }
-.machine:not(.live) .machine-cap + .machine-cap { align-self: start; }
+.machine:not(.live) .machine-still { grid-row: 1 / 5; width: 100%; position: sticky; top: 110px; align-self: start; }
 @media (max-width: 760px) {
-  .machine.live { height: 420vh; }
+  .machine.live { height: 560vh; }
   .machine.live .machine-cap { top: auto; bottom: 100px; right: 24px; max-width: none; transform: translateY(18px); }
   .machine.ready .machine-cap.on { transform: none; }
   .machine:not(.live) .machine-stage { grid-template-columns: 1fr; }
-  .machine:not(.live) .machine-still { grid-row: auto; }
+  .machine:not(.live) .machine-still { grid-row: auto; position: static; }
 }

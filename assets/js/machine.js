@@ -1,6 +1,6 @@
-// The ARC computer: a scene driven by scroll position.
-// The hero photo turns out to be on the computer's screen; the computer makes one
-// turn (the screen changes while it faces away) and the camera goes in to the projects.
+// The ARC computer: a short introduction, driven by scroll position.
+// The hero photo turns out to be on the computer's screen. The computer turns once and
+// its screen changes with each line of the introduction, then the camera goes in to the projects.
 // The model is baked from Computer.blend by assets/3d/export_web.py.
 import * as THREE from '../vendor/three/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js';
@@ -31,16 +31,19 @@ const LOOKS = {
    on the screen. The last stop is computed to fill the view with the screen. */
 const SHOTS = [
   [0,   V(12, 0, 0),      V(0, 0, 0)],
-  [.20, V(15, 4.6, 7),    V(.7, -.9, 0)],
-  [.62, V(16, 3, -5),     V(.7, -.9, 0)],
-  [.72, V(13.5, .9, 0),   V(0, -.3, 0)],
-  [.90, null,             V(0, 0, 0)],
+  [.14, V(15, 4.6, 7),    V(.7, -.9, 0)],
+  [.42, V(15.5, 3, -5),   V(.7, -.9, 0)],
+  [.60, V(15, 3.6, 4.5),  V(.7, -.9, 0)],
+  [.76, V(15, 2.2, -3),   V(.6, -.8, 0)],
+  [.85, V(13, .7, 0),     V(0, -.25, 0)],
+  [.94, null,             V(0, 0, 0)],
   [1,   null,             V(0, 0, 0)]
 ];
-const TURN = [.24, .60], SWAP = .42;                 // one full turn; the screen changes at the back of it
+const TURN = [.19, .42];                             // one full turn
+const CUTS = [.305, .55, .72];                       // photo | Stanford | interests | projects (first cut is at the back of the turn)
 
-const LINES = ['ARC PERSONAL COMPUTER', 'MEMORY TEST   640K OK', '', 'C:\\HARVIEL> dir projects', '', '  COMMONPLACE', '  TREECHATS', '  WIRDWATCHER', '', '3 projects found', 'C:\\HARVIEL> open *'];
-const CHARS = LINES.join('\n').length;
+const LINES = ['C:\\HARVIEL> dir projects', '', '  COMMONPLACE', '  TREECHATS', '  WIRDWATCHER', '', '3 projects found', 'C:\\HARVIEL> open *'];
+const type = (lines, k) => lines.join('\n').slice(0, Math.round(clamp(k) * lines.join('\n').length)).split('\n');
 
 export async function start(section) {
   const canvas = section.querySelector('canvas');
@@ -74,8 +77,8 @@ export async function start(section) {
 
   const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
   const site = new URL('../img/site/', import.meta.url).href;
-  const shots = await Promise.all([load(site + 'commonplace-doc.webp'), load(site + 'treechats-editor.webp'), load(site + 'hike.webp')]);
-  try { await document.fonts.load('48px "VT323"'); } catch (e) { /* falls back to monospace */ }
+  const shots = await Promise.all([load(site + 'commonplace-doc.webp'), load(site + 'treechats-editor.webp'), load(site + 'hike.webp'), load(site + 'grad.webp')]);
+  try { await Promise.all([document.fonts.load('48px "VT323"'), document.fonts.load('48px "Noto Sans Tagalog"', 'ᜑ')]); } catch (e) { /* falls back to monospace */ }
 
   let look = LOOKS.foil, drawn = '';
   const win = (x, y, w, h, title, k, paint) => {
@@ -97,10 +100,17 @@ export async function start(section) {
     ctx.fillStyle = '#7cc4a6'; ctx.font = '800 92px "Bricolage Grotesque", sans-serif'; ctx.fillText('4.7', 30, 152);
     ['#e8826b', '#e9a873', '#e8c77f', '#afc28f', '#7cc4a6'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(30 + i * (w - 60) / 5, 218, (w - 60) / 5 - 6, 12); });
   };
+  const print = (lines, x, y, size, step, caret) => {
+    ctx.font = `${size}px "VT323", monospace`; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = look.glow;
+    lines.forEach((l, i) => ctx.fillText(l, x, y + i * step));
+    if (caret) ctx.fillRect(x + 6 + ctx.measureText(lines[lines.length - 1]).width, y + (lines.length - 1) * step - size * .68, size * .42, size * .78);
+  };
   function drawScreen(p) {
-    const photo = p < SWAP, typed = Math.round(clamp((p - SWAP) / .2) * CHARS);
-    const w1 = ramp(p, .69, .74), w2 = ramp(p, .75, .80), w3 = ramp(p, .81, .86), crt = photo ? ramp(p, 0, .1) : 1;
-    const key = [photo, crt.toFixed(2), typed, w1.toFixed(2), w2.toFixed(2), w3.toFixed(2), look.glow].join();
+    const part = CUTS.filter((c) => p >= c).length, photo = part === 0, since = part ? p - CUTS[part - 1] : 0;
+    const w1 = ramp(p, .79, .83), w2 = ramp(p, .83, .87), w3 = ramp(p, .87, .91), crt = photo ? ramp(p, 0, .08) : 1;
+    // The picture collapses to a line and opens again when the screen changes in view.
+    const flick = Math.max(0, ...CUTS.slice(1).map((c) => 1 - Math.abs(p - c) / .014));
+    const key = [part, crt.toFixed(2), Math.min(since, .16).toFixed(3), flick.toFixed(2), w1.toFixed(2), w2.toFixed(2), w3.toFixed(2), look.glow].join();
     if (key === drawn) return; drawn = key;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     ctx.fillStyle = '#060608'; ctx.fillRect(0, 0, 1024, 900);
@@ -114,15 +124,25 @@ export async function start(section) {
     } else {
       const g = ctx.createRadialGradient(512, 430, 60, 512, 450, 720); g.addColorStop(0, look.glow + '24'); g.addColorStop(1, '#00000000');
       ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 900);
-      ctx.font = '56px "VT323", monospace'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = look.glow;
-      const shown = LINES.join('\n').slice(0, typed).split('\n');
-      ctx.globalAlpha = 1 - w1 * .75;
-      shown.forEach((l, i) => ctx.fillText(l, 100, 150 + i * 60));
-      const last = shown[shown.length - 1]; ctx.fillRect(106 + ctx.measureText(last).width, 150 + (shown.length - 1) * 60 - 38, 24, 44);
-      ctx.globalAlpha = 1;
-      win(120, 180, 590, 400, 'commonplace', w1, cover(shots[0]));
-      win(330, 300, 590, 400, 'Treechats', w2, cover(shots[1]));
-      win(210, 420, 400, 300, 'wirdwatcher', w3, word);
+      if (part === 1) {
+        win(80, 120, 440, 590, 'stanford.jpg', 1, cover(shots[3]));
+        print(type(['BS  2021-2025', 'MS  2024-2025', '', 'COMPUTER', 'SCIENCE'], since / .08), 570, 180, 60, 62);
+        print(type(['   48,213', ' x  9,377', '452,093,301'], (since - .08) / .05), 570, 570, 72, 66, since > .08);
+      } else if (part === 2) {
+        ctx.textAlign = 'center'; ctx.fillStyle = look.glow; ctx.font = '150px "Noto Sans Tagalog", sans-serif'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText('ᜑᜇ᜔ᜊᜒᜁᜎ᜔', 512, 400);
+        print(['"HARVIEL" IN BAYBAYIN'], 512, 560, 58, 60); print(['A SCRIPT FROM THE PHILIPPINES'], 512, 630, 46, 60);
+        ctx.textAlign = 'left';
+      } else {
+        ctx.globalAlpha = 1 - w1 * .75; print(type(LINES, since / .07), 100, 200, 60, 64, true); ctx.globalAlpha = 1;
+        win(120, 180, 590, 400, 'commonplace', w1, cover(shots[0]));
+        win(330, 300, 590, 400, 'Treechats', w2, cover(shots[1]));
+        win(210, 420, 400, 300, 'wirdwatcher', w3, word);
+      }
+    }
+    if (flick > 0) {
+      const h = 450 * flick; ctx.fillStyle = '#060608'; ctx.fillRect(0, 0, 1024, h); ctx.fillRect(0, 900 - h, 1024, h);
+      ctx.globalAlpha = flick; ctx.fillStyle = look.glow; ctx.fillRect(512 - 512 * flick, 447, 1024 * flick, 6); ctx.globalAlpha = 1;
     }
     ctx.globalAlpha = crt; ctx.fillStyle = 'rgba(0,0,0,.22)'; for (let y = 0; y < 900; y += 4) ctx.fillRect(0, y, 1024, 1.4);
     const v = ctx.createRadialGradient(512, 450, 380, 512, 450, 700); v.addColorStop(0, '#00000000'); v.addColorStop(1, photo ? 'rgba(0,0,0,.45)' : 'rgba(0,0,0,.75)');
@@ -158,11 +178,14 @@ export async function start(section) {
   function layout() {
     width = stage.clientWidth; height = stage.clientHeight;
     renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); camera.aspect = width / height;
-    const was = frameEl.style.transform; frameEl.style.transform = 'none';
+    // The photo is held in place on screen, out of the page's own scrolling, so that it and
+    // the computer are moved by the same value in the same frame.
+    const slot = frameEl.parentElement; slot.style.height = ''; frameEl.removeAttribute('style');
     const r = well.getBoundingClientRect(), f = frameEl.getBoundingClientRect(), pad = parseFloat(getComputedStyle(well).paddingLeft);
+    slot.style.height = slot.offsetHeight + 'px';
+    Object.assign(frameEl.style, { position: 'fixed', margin: 0, left: f.left + 'px', top: f.top + scrollY + 'px', width: f.width + 'px', willChange: 'transform' });
     shot = { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width - pad * 2 };
     frameEl.style.transformOrigin = `${r.left + r.width / 2 - f.left}px ${r.top + r.height / 2 - f.top}px`;
-    frameEl.style.transform = was;
     start = section.getBoundingClientRect().top + scrollY; length = Math.max(1, section.offsetHeight - height);
     now = -1;
   }
@@ -182,11 +205,11 @@ export async function start(section) {
     camP.lerpVectors(at(pa, ta), at(pb, tb), t); camT.lerpVectors(ta, tb, t);
 
     // Where the machine sits in the view: over the hero photo at first, then its own spot.
-    const loose = 1 - ramp(p, .66, .84), settle = ramp(q, .08, .92);
+    const loose = 1 - ramp(p, .82, .92), settle = ramp(q, .08, .92);
     let cx = width / 2 + (wide > 1.1 ? .15 * loose * width : 0), cy = height / 2 - (wide > 1.1 ? 0 : height * .06 * loose);
     if (q < 1) {
       // Distance at which the screen is exactly as wide as the photo.
-      const d0 = W * height / (2 * TAN * shot.w) + .07, d1 = camP.x, y0 = shot.y - q * start;
+      const d0 = W * height / (2 * TAN * shot.w) + .07, d1 = camP.x, y0 = shot.y;
       const inv = mix(1 / d0, 1 / d1, settle);
       camP.x = 1 / inv; cx = mix(shot.x, cx, settle); cy = mix(y0, cy, settle);
       const scale = (d0 - .07) / (camP.x - .07);
@@ -200,11 +223,11 @@ export async function start(section) {
     // The machine appears behind the photo, then the photo's own frame lets go.
     const fade = 1 - ramp(q, .3, .5);
     frameEl.style.opacity = fade; frameEl.style.visibility = fade < .01 ? 'hidden' : '';
-    canvas.style.opacity = ramp(q, .06, .3) * (1 - ramp(p, .93, 1));
+    canvas.style.opacity = ramp(q, .06, .3) * (1 - ramp(p, .95, 1));
 
     const s = clamp((p - TURN[0]) / (TURN[1] - TURN[0]));
     body.rotation.y = -Math.PI * 2 * (s * s * (3 - 2 * s));
-    glow.intensity = p < SWAP ? 3 : 7;
+    glow.intensity = p < CUTS[0] ? 3 : 7;
     drawScreen(p);
     for (const c of captions) c.classList.toggle('on', q === 1 && p >= +c.dataset.from && p < +c.dataset.to);
   }
@@ -221,10 +244,10 @@ export async function start(section) {
     now += (target - now) * k; mx += (tx - mx) * k * .5; my += (ty - my) * k * .5;
     const moving = Math.abs(target - now) > .0004 || Math.abs(tx - mx) > .003 || Math.abs(ty - my) > .003;
     if (!moving) now = target;
-    pose(now); renderer.render(scene, camera);
-    // Struggling device: draw fewer pixels.
+    // Struggling device: draw fewer pixels. Resizing clears the picture, so it comes before drawing.
     slow = dt > 34 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 12 && ratio > .75) { ratio *= .75; slow = 0; renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); }
+    pose(now); renderer.render(scene, camera);
     if (moving || first) wake(); else last = 0;
   }
   function wake() { if (!raf) raf = requestAnimationFrame(frame); }

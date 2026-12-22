@@ -63,24 +63,26 @@
             </a>
           </div>
         </div>
-        <div class="porthole">
+        <div class="porthole-slot"><div class="porthole">
           <div class="rim raised">
             <div class="well pressed"><img src="assets/img/site/hike.webp" alt="Harviel smiling on a rocky summit at golden hour, the sun low over the valley behind him" width="1100" height="1100"></div>
           </div>
           <span class="tag glass t1">AWS <small>Software Engineer</small></span>
           <span class="tag glass t2">Stanford <small>BS · MS CS</small></span>
           <span class="tag glass t3"><i></i>Open-source hobbyist</span>
-        </div>
+        </div></div>
       </div>
     </section>
 
     <!-- The computer: a scroll-driven 3D scene (assets/js/machine.js) -->
-    <section class="machine" id="machine" aria-label="Why I build things">
+    <section class="machine" id="machine" aria-label="Introduction">
       <div class="machine-stage">
         <canvas aria-hidden="true"></canvas>
         <img class="machine-still" src="assets/img/site/machine-still.webp" alt="A retro desktop computer with its keyboard and mouse" width="601" height="600" loading="lazy">
-        <p class="machine-cap" data-from=".03" data-to=".34"><b>I really like computers.</b>The theory under them, the networks between them, and the people in front of them.</p>
-        <p class="machine-cap" data-from=".50" data-to=".71"><b>So I keep building.</b>Here are three things I've made lately.</p>
+        <p class="machine-cap" data-from=".02" data-to=".23"><b>I'm a software engineer at AWS.</b>I joined full time in Seattle in April 2026. Before that I interned there, building monitoring for APIs across the US and China.</p>
+        <p class="machine-cap" data-from=".33" data-to=".535"><b>I studied machine learning and data science at Stanford.</b>One project I worked on there was a language model that beats GPT-4o at multiplying large numbers.</p>
+        <p class="machine-cap" data-from=".56" data-to=".705"><b>Outside of work, I'm curious about people.</b>Urban studies, anthropology and Philippine culture. Also film, photography and slow walks.</p>
+        <p class="machine-cap" data-from=".73" data-to=".845"><b>On my own time, I build <span style="white-space:nowrap">open-source</span> software.</b>Here are three projects. Each one runs on your own computer.</p>
       </div>
     </section>
 
@@ -419,7 +421,7 @@
       var go = function () {
         import('./assets/js/machine.js').then(function (m) { return m.start(s); }).catch(function (e) {
           console.warn('3D scene unavailable', e); s.classList.remove('live', 'ready');
-          var f = document.querySelector('.hero .porthole'); if (f) f.removeAttribute('style');
+          var f = document.querySelector('.hero .porthole'); if (f) { f.removeAttribute('style'); f.parentElement.removeAttribute('style'); }
         });
       };
       var idle = function () { (window.requestIdleCallback || setTimeout)(go, { timeout: 800 }); };
