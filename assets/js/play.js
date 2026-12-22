@@ -179,7 +179,7 @@
         return 'Switching finish...';
       },
       clear: function () { return ''; },
-      whoami: function () { return 'harviel: software engineer, Seattle WA'; },
+      whoami: function () { return 'Harviel Arcilla, Software Engineer, Seattle, WA'; },
       dir: function () { return 'projects  work  school  renders  about'; }
     };
     COMMANDS.ls = COMMANDS.dir; COMMANDS.cls = COMMANDS.clear;
