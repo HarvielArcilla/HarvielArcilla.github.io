@@ -152,8 +152,48 @@
     document.body.appendChild(el);
     setTimeout(function () { el.remove(); }, 2600);
   };
+  /* ---------- ARC: CRT power-on and a small command prompt ---------- */
+  var crt = document.querySelector('.porthole .well');
+  var powerOn = function () {
+    if (!crt || still) return;
+    crt.classList.remove('crt-on'); void crt.offsetWidth; crt.classList.add('crt-on');
+  };
+  document.addEventListener('finishchange', function (e) { if (e.detail === 'arc') powerOn(); });
+  if (finish() === 'arc') powerOn();
+
+  var cli = document.getElementById('cli-in'), out = document.getElementById('cli-out');
+  if (cli) {
+    var go = function (id) { var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); };
+    var COMMANDS = {
+      help: function () { return 'projects  work  school  renders  email  github  wird  finish  clear'; },
+      projects: function () { go('projects'); return 'Opening PROJECTS...'; },
+      work: function () { go('experience'); return 'Opening EXPERIENCE...'; },
+      school: function () { go('education'); return 'Opening EDUCATION...'; },
+      renders: function () { setTimeout(function () { location.href = 'rendering.html'; }, 400); return 'Loading RENDERS...'; },
+      email: function () { go('contact'); return 'hk.arcilla@gmail.com'; },
+      github: function () { return 'github.com/HarvielArcilla'; },
+      wird: function () { popWord(); return 'Rate it out of 5.0.'; },
+      finish: function () {
+        var keys = window.siteFinish.keys, i = keys.indexOf(finish());
+        setTimeout(function () { window.siteFinish.set(keys[(i + 1) % keys.length]); }, 300);
+        return 'Switching finish...';
+      },
+      clear: function () { return ''; },
+      whoami: function () { return 'harviel: software engineer, Seattle WA'; },
+      dir: function () { return 'PROJECTS  WORK  SCHOOL  RENDERS  ABOUT'; }
+    };
+    COMMANDS.ls = COMMANDS.dir; COMMANDS.cls = COMMANDS.clear;
+    cli.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var c = cli.value.trim().toLowerCase(); cli.value = '';
+      if (!c) return;
+      out.textContent = COMMANDS[c] ? COMMANDS[c]() : 'Bad command or file name: ' + c + '. Type help.';
+    });
+  }
+
   document.addEventListener('keydown', function (e) {
     if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (finish() === 'arc' && cli && e.key.length === 1) { cli.focus({ preventScroll: true }); return; }
     var k = e.key.toLowerCase();
     if (k === 'f' && window.siteFinish) {
       var keys = window.siteFinish.keys, i = keys.indexOf(window.siteFinish.current());

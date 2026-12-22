@@ -6,7 +6,8 @@
   <title>Harviel Arcilla</title>
   <meta name="description" content="Harviel Arcilla, software engineer at AWS and Stanford CS grad. Open-source projects: commonplace, Treechats and wirdwatcher.">
   <meta name="theme-color" content="#09090d">
-  <link rel="icon" type="image/png" href="assets/img/Favicon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/site/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/site/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&family=Michroma&family=Noto+Sans+Tagalog&display=swap">
@@ -15,7 +16,7 @@
   <link rel="stylesheet" href="assets/css/play.css">
   <script>
     (function () {
-      var ok = { clay: 1, porcelain: 1, ink: 1, plaster: 1, wall: 1, foil: 1 }, k = null;
+      var ok = { clay: 1, porcelain: 1, ink: 1, plaster: 1, wall: 1, foil: 1, arc: 1 }, k = null;
       try { k = new URLSearchParams(location.search).get('finish') || localStorage.getItem('finish'); } catch (e) {}
       document.documentElement.setAttribute('data-finish', ok[k] ? k : 'foil');
     })();
@@ -48,6 +49,7 @@
         <div>
           <p class="hello">Pronounced <b>Harvie-L</b> · Seattle, WA</p>
           <h1 class="name" tabindex="0" title="Hover or tap: my name in Baybayin"><span class="line"><span class="lat">Harviel</span><span class="bay" lang="tl" aria-hidden="true">ᜑᜇ᜔ᜊᜒᜁᜎ᜔</span></span><span class="line"><span class="lat">Arcilla</span><span class="bay" lang="tl" aria-hidden="true">ᜀᜇ᜔ᜐᜒᜎ᜔ᜌ</span></span></h1>
+          <div class="cli"><label for="cli-in">C:\HARVIEL&gt;</label><input id="cli-in" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Command prompt. Type help and press Enter."><output id="cli-out" for="cli-in">Type help and press Enter.</output></div>
           <p class="lede">Software engineer at AWS. Stanford MS, BS in CS/ML. On my own time I enjoy building open-source software.</p>
           <div class="actions">
             <a class="btn primary" href="#projects">See projects</a>
@@ -388,6 +390,7 @@
       <button type="button" data-pick="plaster" aria-pressed="false" aria-label="Plaster" title="Plaster"><i class="sw sw-plaster"></i></button>
       <button type="button" data-pick="wall" aria-pressed="false" aria-label="Night Wall" title="Night Wall"><i class="sw sw-wall"></i></button>
       <button type="button" data-pick="foil" aria-pressed="true" aria-label="Foil" title="Foil"><i class="sw sw-foil"></i></button>
+      <button type="button" data-pick="arc" aria-pressed="false" aria-label="ARC" title="ARC"><i class="sw sw-arc"></i></button>
     </div>
     <button type="button" class="dock-shuffle" id="dock-shuffle" aria-label="Pick a random finish" title="Random finish">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>

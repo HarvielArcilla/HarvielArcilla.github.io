@@ -8,7 +8,8 @@
     ink:       { name: 'Two Inks', fonts: 'family=Archivo+Black' },
     plaster:   { name: 'Plaster', fonts: 'family=Instrument+Serif:ital@0;1' },
     wall:      { name: 'Night Wall', fonts: 'family=Rubik+Spray+Paint&family=Rubik:wght@500..800' },
-    foil:      { name: 'Foil', fonts: 'family=Unbounded:wght@400..800' }
+    foil:      { name: 'Foil', fonts: 'family=Unbounded:wght@400..800' },
+    arc:       { name: 'ARC', fonts: 'family=Pixelify+Sans:wght@400..700&family=VT323' }
   };
 
   function loadFonts(key) {

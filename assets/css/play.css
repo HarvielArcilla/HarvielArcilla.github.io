@@ -130,3 +130,7 @@ button.join[aria-pressed="true"] { background: transparent; color: var(--accent)
   .hero h1 .lat, .hero h1 .bay, .ww-pin { transition: none; }
   .pop { display: none; }
 }
+
+/* the icon's computer in the renders gallery: its own dark stage */
+.render-arc { background: radial-gradient(ellipse at 40% 45%, #2a2c38, #0c0d12 70%); }
+.render-arc img { max-width: 820px; margin: 0 auto; padding: 40px 20px 20px; }
