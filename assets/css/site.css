@@ -227,7 +227,7 @@ p { margin: 0; }
 }
 
 /* ---------- sections ---------- */
-section { padding-block: clamp(56px, 7vw, 96px); }
+section { padding-block: clamp(44px, 4.8vw, 64px); }
 .lead-head { display: grid; gap: var(--s4); margin-bottom: var(--s8); max-width: 760px; }
 .lead-head h2 { font-size: clamp(38px, 5.4vw, 64px); font-weight: 750; letter-spacing: -0.035em; }
 .lead-head p { color: var(--ink-2); font-size: 19px; max-width: 56ch; }
@@ -376,7 +376,7 @@ section { padding-block: clamp(56px, 7vw, 96px); }
 .render-card .pane p { color: var(--photo-ink-2); font-size: 15px; max-width: 46ch; margin-top: 6px; }
 .render-card .go { font-weight: 600; font-size: 15px; white-space: nowrap; color: var(--photo-ink); }
 
-.duo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); margin-top: var(--s6); }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); }
 @media (max-width: 700px) { .duo { grid-template-columns: 1fr; } }
 .card { padding: var(--s3); display: grid; gap: var(--s3); align-content: start; border-radius: var(--r-xl); }
 .card .body { padding: var(--s2) var(--s3) var(--s3); display: grid; gap: var(--s2); }
@@ -400,7 +400,7 @@ section { padding-block: clamp(56px, 7vw, 96px); }
 .faces small { margin-left: 8px; font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); }
 .join { font-size: 13px; font-weight: 600; color: var(--accent-ink); background: var(--accent); padding: 5px 13px; border-radius: 99px; }
 
-.older { margin-top: var(--s6); padding: var(--s2); border-radius: var(--r-xl); display: grid; gap: 2px; }
+.older { margin-block: var(--s6); padding: var(--s2); border-radius: var(--r-xl); display: grid; gap: 2px; }
 .older a { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: var(--s4); align-items: center; padding: var(--s3) var(--s4); border-radius: var(--r-lg); color: inherit; transition: background-color .2s, box-shadow .2s; }
 .older a:hover { text-decoration: none; background: var(--surface); box-shadow: calc(var(--sx) * .5) calc(var(--sy) * .5) 14px var(--lo), calc(var(--sx) * -.5) calc(var(--sy) * -.5) 14px var(--hi); }
 .older img { width: 52px; height: 52px; border-radius: 14px; object-fit: cover; background: #ffffff; }
