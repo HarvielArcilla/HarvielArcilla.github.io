@@ -3,12 +3,12 @@
   root.classList.add('js');
 
   var FINISHES = {
+    foil:      { name: 'Foil', fonts: 'family=Unbounded:wght@400..800' },
     clay:      { name: 'Clay & Glass', fonts: null },
     porcelain: { name: 'Porcelain', fonts: 'family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700' },
     ink:       { name: 'Two Inks', fonts: 'family=Archivo+Black' },
     plaster:   { name: 'Plaster', fonts: 'family=Instrument+Serif:ital@0;1' },
     wall:      { name: 'Night Wall', fonts: 'family=Rubik+Spray+Paint&family=Rubik:wght@500..800' },
-    foil:      { name: 'Foil', fonts: 'family=Unbounded:wght@400..800' },
     arc:       { name: 'ARC', fonts: 'family=Pixelify+Sans:wght@400..700&family=VT323' }
   };
 
